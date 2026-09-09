@@ -4,17 +4,38 @@
   "display_name": "Shopify MCP",
   "version": "1.1.0",
   "description": "Universal read-only MCP for Shopify Admin GraphQL API 2026-04. 6 tools cover the full read surface. Multi-store support via SHOPIFY_STORES JSON.",
-  "author": { "name": "Scalably", "email": "hello@scalably.io", "url": "https://scalably.io" },
-  "repository": { "type": "git", "url": "https://github.com/scalably-io/shopify-mcp" },
+  "author": {
+    "name": "Scalably",
+    "email": "hello@scalably.io",
+    "url": "https://scalably.io"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/scalably-io/shopify-mcp"
+  },
   "homepage": "https://scalably.io/mcp/shopify-mcp",
   "license": "MIT",
-  "keywords": ["mcp", "model-context-protocol", "shopify", "ecommerce", "graphql", "scalably"],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "shopify",
+    "ecommerce",
+    "graphql",
+    "scalably"
+  ],
   "server": {
     "type": "uv",
     "entry_point": "src/scalably_shopify_mcp/__main__.py",
     "mcp_config": {
       "command": "uv",
-      "args": ["run", "--directory", "${__dirname}", "python", "-m", "scalably_shopify_mcp"],
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "python",
+        "-m",
+        "scalably_shopify_mcp"
+      ],
       "env": {
         "SHOPIFY_STORES": "${user_config.shopify_stores}",
         "SHOPIFY_SHOP_DOMAIN": "${user_config.shopify_shop_domain}",
@@ -25,12 +46,30 @@
     }
   },
   "tools": [
-    { "name": "shopify_list_stores", "description": "List all Shopify stores configured for this agent (alias, domain, auth mode). Call first." },
-    { "name": "shopify_graphql_query", "description": "Execute a read-only GraphQL query against the Shopify Admin API. Mutations rejected by the parser." },
-    { "name": "shopify_graphql_introspect", "description": "Introspect the Admin GraphQL schema, full catalog or a single type." },
-    { "name": "shopify_bulk_query", "description": "Launch an async bulk export of a read-only GraphQL query. Returns a BulkOperation ID." },
-    { "name": "shopify_bulk_poll", "description": "Poll a BulkOperation by ID for status and download URL." },
-    { "name": "shopify_shopifyql", "description": "Run a ShopifyQL analytics query (SQL-like, requires read_reports)." }
+    {
+      "name": "shopify_list_stores",
+      "description": "List all Shopify stores configured for this agent (alias, domain, auth mode). Call first."
+    },
+    {
+      "name": "shopify_graphql_query",
+      "description": "Execute a read-only GraphQL query against the Shopify Admin API. Mutations rejected by the parser."
+    },
+    {
+      "name": "shopify_graphql_introspect",
+      "description": "Introspect the Admin GraphQL schema, full catalog or a single type."
+    },
+    {
+      "name": "shopify_bulk_query",
+      "description": "Launch an async bulk export of a read-only GraphQL query. Returns a BulkOperation ID."
+    },
+    {
+      "name": "shopify_bulk_poll",
+      "description": "Poll a BulkOperation by ID for status and download URL."
+    },
+    {
+      "name": "shopify_shopifyql",
+      "description": "Run a ShopifyQL analytics query (SQL-like, requires read_reports)."
+    }
   ],
   "user_config": {
     "shopify_stores": {
@@ -38,7 +77,7 @@
       "title": "Stores (JSON, multi-store)",
       "description": "JSON object mapping alias to store config, e.g. {\"main\":{\"domain\":\"x.myshopify.com\",\"client_id\":\"...\",\"client_secret\":\"...\"},\"outlet\":{\"domain\":\"y.myshopify.com\",\"access_token\":\"shpat_...\"}}. Holds tokens even though the Desktop form does not mask it as sensitive; treat it as a secret. Alternative to the single-store fields below.",
       "required": false,
-      "sensitive": false
+      "sensitive": true
     },
     "shopify_shop_domain": {
       "type": "string",
@@ -52,7 +91,7 @@
       "title": "Client ID (Dev Dashboard)",
       "description": "Dev Dashboard custom-app Client ID. Required unless an access token is provided.",
       "required": false,
-      "sensitive": false
+      "sensitive": true
     },
     "shopify_client_secret": {
       "type": "string",
@@ -69,5 +108,15 @@
       "sensitive": true
     }
   },
-  "compatibility": { "claude_desktop": ">=0.10.0", "platforms": ["darwin", "win32", "linux"], "runtimes": { "python": ">=3.10" } }
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  }
 }
