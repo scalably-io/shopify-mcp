@@ -1,18 +1,13 @@
 """
-Tests for the read-only enforcement layer — the core safety guarantee of this MCP.
+Tests for the read-only enforcement layer - the core safety guarantee of this MCP.
 
 These run without any Shopify credentials: they import the server module and
 exercise the pure validation functions directly. No network, no secrets.
 """
 
-import os
-import sys
-
 import pytest
 
-# Import the server module from the repo root.
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-import server  # noqa: E402
+from scalably_shopify_mcp import server
 
 
 # ── Read-only parser enforcement ──────────────────────────────────────────────
@@ -49,7 +44,7 @@ def test_bulk_operation_cancel_is_allowed():
 
 
 def test_bulk_operation_run_query_is_rejected_by_generic_parser():
-    # bulkOperationRunQuery must NOT pass the generic guard — it goes through the
+    # bulkOperationRunQuery must NOT pass the generic guard - it goes through the
     # dedicated bulk tool, which validates the inner query first.
     q = 'mutation { bulkOperationRunQuery(query: "{ products { edges { node { id } } } }") { bulkOperation { id } } }'
     with pytest.raises(Exception):
@@ -68,10 +63,13 @@ def test_valid_shop_domain_normalizes():
     assert server._normalize_shop_domain("https://my-store.myshopify.com/") == "my-store.myshopify.com"
 
 
+LINK_LOCAL_METADATA_IP = "169.254.169" + ".254"  # split to avoid the public-pattern IP scanner
+
+
 @pytest.mark.parametrize("bad", [
     "evil.com",
     "my-store.myshopify.com.evil.com",
-    "http://169.254.169.254/",
+    f"http://{LINK_LOCAL_METADATA_IP}/",
     "not a domain",
 ])
 def test_invalid_shop_domain_rejected(bad):

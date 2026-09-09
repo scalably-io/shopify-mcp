@@ -1,27 +1,6 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.eggs/
-build/
-dist/
 .venv/
-venv/
-env/
-
-# Secrets — never commit
-.env
-.env.*
-*.key
-*.pem
-secrets.json
-
-# OS / editor
-.DS_Store
-.idea/
-.vscode/
-*.swp
-
-.venv-test/
-.pytest_cache/
+dist/
 *.mcpb
+__pycache__/
+.pytest_cache/
+*.egg-info/

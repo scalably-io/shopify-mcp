@@ -1,4 +1,4 @@
-# server.py — Universal Shopify Admin API MCP (read-only, multi-store)
+# server.py - Universal Shopify Admin API MCP (read-only, multi-store)
 # 6 generic tools covering 100% of the Admin GraphQL API read surface.
 # Supports:
 #   - Multiple stores per container via SHOPIFY_STORES JSON
@@ -42,7 +42,7 @@ MAX_THROTTLE_RETRIES = 3
 TOKEN_REFRESH_BUFFER_SECONDS = 120.0
 SINGLE_STORE_ALIAS = "default"
 
-# Parser allowlist — `bulkOperationCancel` kills an in-flight bulk job (no
+# Parser allowlist - `bulkOperationCancel` kills an in-flight bulk job (no
 # shop-data write). `bulkOperationRunQuery` is NOT allowed here; it takes a
 # sub-query as a string argument which the parser cannot inspect. Legitimate
 # bulk exports go through `shopify_bulk_query`, which validates the inner
@@ -154,7 +154,7 @@ def _load_stores_from_json_env() -> dict[str, dict[str, str]]:
     for alias, cfg in parsed.items():
         if not isinstance(alias, str) or not STORE_ALIAS_PATTERN.fullmatch(alias.lower()):
             raise RuntimeError(
-                f"SHOPIFY_STORES alias '{alias}' invalid — "
+                f"SHOPIFY_STORES alias '{alias}' invalid - "
                 f"use lowercase alphanumeric/underscore/hyphen, <=64 chars"
             )
         if not isinstance(cfg, dict):
@@ -200,7 +200,7 @@ def _load_stores_from_prefix_env() -> dict[str, dict[str, str]]:
         alias = alias_upper.lower()
         if not STORE_ALIAS_PATTERN.fullmatch(alias):
             raise RuntimeError(
-                f"Invalid alias in env key '{key}' — alias '{alias}' "
+                f"Invalid alias in env key '{key}' - alias '{alias}' "
                 f"must match {STORE_ALIAS_PATTERN.pattern}"
             )
         domain = _normalize_shop_domain(value)
@@ -239,7 +239,7 @@ def _load_stores_from_single_env() -> dict[str, dict[str, str]]:
         entry["client_id"] = client_id
         entry["client_secret"] = client_secret
     if "access_token" not in entry and "client_id" not in entry:
-        return {}  # domain set but no auth — caller reports a better error
+        return {}  # domain set but no auth - caller reports a better error
     return {SINGLE_STORE_ALIAS: entry}
 
 
@@ -275,7 +275,7 @@ def _resolve_store(shop: str | None) -> tuple[str, dict[str, str]]:
     key = shop.strip().lower()
     if key in _STORES:
         return key, _STORES[key]
-    # Maybe they passed a domain — try to find by domain match.
+    # Maybe they passed a domain - try to find by domain match.
     try:
         candidate_domain = _normalize_shop_domain(key)
     except ValueError:
@@ -368,7 +368,7 @@ def _invalidate_token(domain: str) -> None:
 def _fetch_shop_meta(cfg: dict[str, str]) -> dict[str, str | None]:
     """Fetch shop name + currency via `query { shop { name currencyCode } }`.
 
-    Never raises — returns {name: None, currency: None} on failure so a single
+    Never raises - returns {name: None, currency: None} on failure so a single
     misconfigured store doesn't break `shopify_list_stores` for the rest.
     """
     query = "{ shop { name currencyCode } }"
@@ -392,7 +392,7 @@ def _assert_read_only(query_str: str) -> None:
 
     Note: `bulkOperationRunQuery` is blocked at this layer because its `query`
     string argument is not inspected by this parser. The dedicated
-    `shopify_bulk_query` tool handles bulk exports safely — it validates the
+    `shopify_bulk_query` tool handles bulk exports safely - it validates the
     inner query with this same function BEFORE wrapping it in the bulk mutation.
     """
     if len(query_str.encode("utf-8")) > MAX_QUERY_BYTES:
@@ -486,7 +486,7 @@ def _graphql_call(
                     "Redirect responses are not allowed"
                 )
             if resp.status_code == 401 and _retry_auth:
-                LOGGER.warning("401 from %s — refreshing token once", url)
+                LOGGER.warning("401 from %s - refreshing token once", url)
                 _invalidate_token(domain)
                 return _graphql_call(cfg, query, variables, api_version, _retry_auth=False)
             resp.raise_for_status()
@@ -502,7 +502,7 @@ def _graphql_call(
         if _is_throttled(errors) and attempt < MAX_THROTTLE_RETRIES:
             sleep_s = _sleep_for_throttle(payload.get("extensions", {}).get("cost"))
             LOGGER.warning(
-                "Throttled on %s (attempt %d) — sleeping %.1fs",
+                "Throttled on %s (attempt %d) - sleeping %.1fs",
                 domain,
                 attempt,
                 sleep_s,
@@ -512,7 +512,7 @@ def _graphql_call(
 
         code = _extract_error_code(errors)
         if code == "ACCESS_DENIED" and _retry_auth:
-            LOGGER.warning("ACCESS_DENIED from %s — refreshing token once", domain)
+            LOGGER.warning("ACCESS_DENIED from %s - refreshing token once", domain)
             _invalidate_token(domain)
             return _graphql_call(cfg, query, variables, api_version, _retry_auth=False)
 
@@ -536,7 +536,7 @@ def shopify_list_stores(refresh: bool = False) -> str:
 
     Returns a JSON array of `{alias, domain, name, currency, auth_mode}`. The
     `name` field is the merchant's own shop name from Shopify (fetched once per
-    process, cached). Use this list to match user intent — e.g., a user saying
+    process, cached). Use this list to match user intent - e.g., a user saying
     "check the outlet" maps to the store whose `name` or `domain` contains
     "outlet".
 
@@ -604,7 +604,7 @@ def shopify_graphql_query(
 
     Args:
         query: GraphQL document. Must be a `query` or a `fragment`. Subscription
-            and mutation operations are rejected — with one narrow exception,
+            and mutation operations are rejected - with one narrow exception,
             `bulkOperationCancel`. For bulk exports, use `shopify_bulk_query`.
         variables: Optional variables dict passed as GraphQL `variables`.
         shop: Store alias (from `shopify_list_stores`) or domain. Required when
@@ -633,7 +633,7 @@ def shopify_graphql_introspect(
     """Introspect a Shopify store's Admin GraphQL schema.
 
     Pass `type_name` to fetch a single type's fields (cheap, ~50 cost points).
-    Omit it for the full schema type catalog (expensive, ~800 cost points —
+    Omit it for the full schema type catalog (expensive, ~800 cost points  - 
     use sparingly).
 
     Args:
@@ -708,7 +708,7 @@ def shopify_bulk_query(
       - Every nested connection node must select `id` without an alias.
       - API ≤ 2025-10: one bulk op at a time per shop. API ≥ 2026-01: up to 5.
 
-    Returns the BulkOperation ID — poll with `shopify_bulk_poll`.
+    Returns the BulkOperation ID - poll with `shopify_bulk_poll`.
 
     Args:
         query: Read-only GraphQL document with a single root connection.
@@ -845,15 +845,27 @@ def shopify_shopifyql(
 # --- Main ---
 
 
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
+def main() -> None:
+    """Start the server. Credentials are optional at startup: `tools/list` works
+    with zero stores configured; a tool call that needs a store fails with a
+    clear error from `_resolve_store` instead of the process refusing to boot.
+    """
+    global _STORES
+    level = os.environ.get("SHOPIFY_LOG_LEVEL", "INFO").upper()
+    logging.basicConfig(level=getattr(logging, level, logging.INFO),
+                        format="%(asctime)s %(levelname)s shopify-mcp %(message)s")
     _STORES = _build_registry()
-    if not _STORES:
-        raise RuntimeError(
-            "No Shopify stores configured. Choose one:\n"
+    if _STORES:
+        LOGGER.info("Shopify MCP registered %d store(s): %s", len(_STORES), sorted(_STORES))
+    else:
+        LOGGER.warning(
+            "No Shopify stores configured yet. Set one of:\n"
             "  (a) SHOPIFY_STORES = JSON object, e.g. {\"main\":{\"domain\":\"x.myshopify.com\",\"client_id\":\"...\",\"client_secret\":\"...\"}}\n"
             "  (b) SHOPIFY_STORE_<ALIAS>_DOMAIN + SHOPIFY_STORE_<ALIAS>_CLIENT_ID + SHOPIFY_STORE_<ALIAS>_CLIENT_SECRET (one set per store)\n"
-            "  (c) SHOPIFY_DOMAIN + (SHOPIFY_ACCESS_TOKEN OR SHOPIFY_CLIENT_ID + SHOPIFY_CLIENT_SECRET) — single store only"
+            "  (c) SHOPIFY_DOMAIN + (SHOPIFY_ACCESS_TOKEN OR SHOPIFY_CLIENT_ID + SHOPIFY_CLIENT_SECRET) - single store only"
         )
-    LOGGER.info("Shopify MCP registered %d store(s): %s", len(_STORES), sorted(_STORES))
     mcp.run()
+
+
+if __name__ == "__main__":
+    main()

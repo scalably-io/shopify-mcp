@@ -1,21 +1,56 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.pavle-Scalably/shopify-mcp",
-  "title": "Shopify Admin MCP Server (Read-Only)",
-  "description": "Read-only MCP for the Shopify Admin GraphQL API. 6 tools, full read surface, multi-store.",
+  "name": "io.scalably/shopify-mcp",
+  "title": "Shopify MCP",
+  "description": "Read-only Shopify Admin GraphQL MCP: query, introspect, bulk export, ShopifyQL. 6 tools.",
   "repository": {
     "url": "https://github.com/scalably-io/shopify-mcp",
     "source": "github"
   },
-  "version": "1.0.0",
+  "websiteUrl": "https://scalably.io/mcp/shopify-mcp",
+  "version": "1.1.0",
   "packages": [
     {
-      "registryType": "mcpb",
-      "identifier": "https://github.com/scalably-io/shopify-mcp/releases/download/v1.0.0/shopify-mcp.mcpb",
-      "fileSha256": "c03204618f2a26c8bec5fea3b621b9f51b5947ee816d1b061811c6301cf97ce5",
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "scalably-shopify-mcp",
+      "version": "1.1.0",
+      "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
-      }
+      },
+      "environmentVariables": [
+        {
+          "name": "SHOPIFY_STORES",
+          "description": "JSON object mapping alias to store config for multi-store setups; holds tokens, treat as a secret",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "SHOPIFY_SHOP_DOMAIN",
+          "description": "Single-store admin domain, '<shop>.myshopify.com'; ignored if SHOPIFY_STORES is set",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "SHOPIFY_CLIENT_ID",
+          "description": "Dev Dashboard custom-app Client ID; required unless SHOPIFY_ACCESS_TOKEN is set",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "SHOPIFY_CLIENT_SECRET",
+          "description": "Dev Dashboard custom-app Client Secret; required unless SHOPIFY_ACCESS_TOKEN is set",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "SHOPIFY_ACCESS_TOKEN",
+          "description": "Legacy shpat_ access token; alternative to Client ID/Secret",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
     }
   ]
 }
