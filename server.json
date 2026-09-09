@@ -51,6 +51,14 @@
           "isSecret": true
         }
       ]
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/scalably-io/shopify-mcp/releases/download/v1.1.0/shopify-mcp.mcpb",
+      "fileSha256": "8f505bd30b9353744957e2152660765b22c65ebe32f908a339ff5821161dd67f",
+      "transport": {
+        "type": "stdio"
+      }
     }
   ]
 }
