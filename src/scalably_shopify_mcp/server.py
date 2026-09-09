@@ -633,7 +633,7 @@ def shopify_graphql_introspect(
     """Introspect a Shopify store's Admin GraphQL schema.
 
     Pass `type_name` to fetch a single type's fields (cheap, ~50 cost points).
-    Omit it for the full schema type catalog (expensive, ~800 cost points  - 
+    Omit it for the full schema type catalog (expensive, ~800 cost points -
     use sparingly).
 
     Args:
